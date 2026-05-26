@@ -1,0 +1,239 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retail Deductions Dashboard (Prototype)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <div>
+        <h1>Retail Deductions Dashboard</h1>
+        <p class="subhead">Aging, recovery, root causes, productivity, path outcomes, and impact forecasting</p>
+      </div>
+      <div class="header-actions" aria-label="Header actions">
+        <button id="btnReset" class="btn btn-secondary" type="button">Reset filters</button>
+        <button id="btnExport" class="btn btn-primary" type="button">Export filtered CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="panel" aria-labelledby="filtersTitle">
+      <div class="panel-head">
+        <h2 id="filtersTitle">Filters</h2>
+        <p class="muted">Filter the dataset to see KPI and chart updates.</p>
+      </div>
+
+      <form id="filtersForm" class="filters" autocomplete="off">
+        <div class="field">
+          <label for="customer">Customer</label>
+          <select id="customer" name="customer">
+            <option value="__all__">All</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" name="category">
+            <option value="__all__">All</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="owner">Analyst</label>
+          <select id="owner" name="owner">
+            <option value="__all__">All</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="__all__">All</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="ageBucket">Aging bucket</label>
+          <select id="ageBucket" name="ageBucket">
+            <option value="__all__">All</option>
+            <option value="0-30">0–30</option>
+            <option value="31-60">31–60</option>
+            <option value="61-90">61–90</option>
+            <option value="90+">90+</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="minAmount">Min amount ($)</label>
+          <input id="minAmount" name="minAmount" type="number" inputmode="decimal" min="0" step="1" placeholder="0" />
+        </div>
+      </form>
+    </section>
+
+    <section class="kpis" aria-label="Key performance indicators">
+      <article class="kpi">
+        <h3>Outstanding balance</h3>
+        <p class="kpi-value" id="kpiOutstanding">$0</p>
+        <p class="kpi-foot muted" id="kpiOutstandingFoot">Filtered claims</p>
+      </article>
+
+      <article class="kpi">
+        <h3>Recovery rate</h3>
+        <p class="kpi-value" id="kpiRecovery">0%</p>
+        <p class="kpi-foot muted">Recovered ÷ (Recovered + Written off)</p>
+      </article>
+
+      <article class="kpi">
+        <h3>90+ day claims</h3>
+        <p class="kpi-value" id="kpi90plus">0</p>
+        <p class="kpi-foot muted" id="kpi90plusFoot">$0 at risk</p>
+      </article>
+
+      <article class="kpi">
+        <h3>Cycle time (avg)</h3>
+        <p class="kpi-value" id="kpiCycle">0d</p>
+        <p class="kpi-foot muted">Created → closed (closed only)</p>
+      </article>
+
+      <article class="kpi">
+        <h3>Days to first touch (avg)</h3>
+        <p class="kpi-value" id="kpiFirstTouch">0d</p>
+        <p class="kpi-foot muted">Created → first action</p>
+      </article>
+
+      <article class="kpi">
+        <h3>Analyst throughput</h3>
+        <p class="kpi-value" id="kpiThroughput">0</p>
+        <p class="kpi-foot muted">Closed claims (filtered)</p>
+      </article>
+    </section>
+
+    <section class="grid" aria-label="Charts and insights">
+      <section class="panel" aria-labelledby="agingTitle">
+        <div class="panel-head">
+          <h2 id="agingTitle">Aging distribution</h2>
+          <p class="muted">Counts and dollars by aging bucket.</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartAging" width="900" height="260" role="img" aria-label="Aging distribution bar chart"></canvas>
+        </div>
+        <div class="legend" id="agingLegend" aria-label="Aging legend"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="categoryTitle">
+        <div class="panel-head">
+          <h2 id="categoryTitle">Categories & root causes (Pareto)</h2>
+          <p class="muted">Top drivers by dollars (pricing, shortages, promo compliance).</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartRootCause" width="900" height="260" role="img" aria-label="Root cause Pareto chart"></canvas>
+        </div>
+        <div class="legend" id="rootCauseLegend" aria-label="Root cause legend"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="productivityTitle">
+        <div class="panel-head">
+          <h2 id="productivityTitle">Analyst productivity</h2>
+          <p class="muted">Closed $ and count by analyst.</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartProductivity" width="900" height="260" role="img" aria-label="Analyst productivity chart"></canvas>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="pathTitle">
+        <div class="panel-head">
+          <h2 id="pathTitle">Happy path vs unhappy path</h2>
+          <p class="muted">Where claims flow smoothly vs stall in handoffs/rework.</p>
+        </div>
+        <div class="funnel" id="funnel"></div>
+        <p class="muted small">
+          Happy path = categorized ≤ 2 days, submitted ≤ 14 days, no resubmission.
+          Unhappy path = otherwise.
+        </p>
+      </section>
+    </section>
+
+    <section class="panel" aria-labelledby="forecastTitle">
+      <div class="panel-head">
+        <h2 id="forecastTitle">Forecasted financial impact (what-if)</h2>
+        <p class="muted">Model improvement from reducing aging and increasing win rate.</p>
+      </div>
+
+      <div class="forecast">
+        <div class="field">
+          <label for="targetWinRate">Target dispute win rate (%)</label>
+          <input id="targetWinRate" type="number" min="0" max="100" step="1" value="70" />
+        </div>
+        <div class="field">
+          <label for="reduce90">Reduce 90+ balance by (%)</label>
+          <input id="reduce90" type="number" min="0" max="100" step="1" value="25" />
+        </div>
+        <div class="field">
+          <label for="reduceCycle">Reduce avg cycle time by (days)</label>
+          <input id="reduceCycle" type="number" min="0" max="365" step="1" value="10" />
+        </div>
+
+        <div class="forecast-result">
+          <h3>Estimated uplift</h3>
+          <p class="big" id="forecastUplift">$0</p>
+          <p class="muted" id="forecastNotes">Based on filtered population and simplified assumptions.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tableTitle">
+      <div class="panel-head table-head">
+        <div>
+          <h2 id="tableTitle">Claims (filtered)</h2>
+          <p class="muted">Sort by clicking headers. Click a row for details.</p>
+        </div>
+        <div class="muted small" id="tableMeta">0 records</div>
+      </div>
+
+      <div class="table-wrap" role="region" aria-label="Claims table" tabindex="0">
+        <table id="claimsTable">
+          <thead>
+            <tr>
+              <th data-sort="id">Claim</th>
+              <th data-sort="customer">Customer</th>
+              <th data-sort="category">Category</th>
+              <th data-sort="rootCause">Root cause</th>
+              <th data-sort="amount">Amount</th>
+              <th data-sort="ageDays">Age</th>
+              <th data-sort="owner">Analyst</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="stage">Stage</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <dialog id="detailDialog" aria-label="Claim details">
+      <div class="dialog-head">
+        <h2 id="detailTitle">Claim details</h2>
+        <button class="btn btn-secondary" id="btnCloseDialog" type="button">Close</button>
+      </div>
+      <div id="detailBody" class="dialog-body"></div>
+    </dialog>
+
+    <footer class="site-footer">
+      <p class="muted small">
+        Prototype: synthetic data, no backend. Designed for GitHub Pages.
+      </p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
